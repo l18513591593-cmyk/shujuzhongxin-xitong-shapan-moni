@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="数据中心基础设施仿真教学沙盘，覆盖供配电链路、UPS、柴油发电机、蓄电池、精密空调与暖通制冷系统的运行监控与故障演练。">
+<meta name="keywords" content="数据中心,IDC,供配电,UPS,精密空调,暖通,运维,仿真,教学沙盘">
+<link rel="icon" href="data:,">
+<title>数据中心基础设施仿真 · 配电 + 暖通 教学沙盘</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="rig">
+
+  <header class="topbar">
+    <div class="brand" id="brand">
+      <div class="brand-mark" id="sysIc">10<span>kV</span></div>
+      <div class="brand-txt">
+        <b id="sysName">4#楼 10kV 中压配电系统</b>
+        <span id="sysDesc">2N 双路市电 · 27×1800kW 柴发并机 · 备自投仿真</span>
+      </div>
+      <div class="sysmenu" id="sysMenu">
+        <div class="sm-hd">子系统切换 · SUBSYSTEM<em>点击图标展开 / 收起</em></div>
+      </div>
+    </div>
+    <div class="top-cells" id="cells"></div>
+    <div class="top-right">
+      <div class="pill on" id="pMode">就绪</div>
+      <div class="pill" id="pStat">—</div>
+      <div class="clock" id="clk">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage">
+      <div id="boomBar">⚠ 非同期并列 · 短路冲击　两路电源被直接并联，环流足以烧毁开关柜</div>
+      <div class="stage-hud">
+        <div class="hud-l"><span id="hudT">10kV 单线图 · 开关柜编号 / 主接线</span>
+          <small id="hudS">Q1 Ⅰ段市电进线 · Q2 Ⅱ段市电进线 · Q3 Ⅰ段油机进线 · Q4 Ⅱ段油机进线 · Q5 中压母联 · Q5G 柴发母联</small>
+        </div>
+        <div class="hud-r">
+          <button class="hud-btn" id="sceneBtn" aria-label="场景库">☁ 场景库</button>
+          <button class="hud-btn" id="helpBtn" aria-label="操作说明">操作说明</button>
+          <button class="hud-btn" id="fsBtn" aria-label="全屏切换">⛶ 放大看图</button>
+          <button class="hud-btn" id="resetView" aria-label="重置视图">复位视图</button>
+        </div>
+      </div>
+      <svg id="slg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1440 700">
+        <g id="gZone"></g>
+        <g id="gWire"></g>
+        <g id="gBus"></g>
+        <g id="gDev"></g>
+        <g id="gLab"></g>
+      </svg>
+      <div class="stage-tip" id="stageTip">单击断路器 <b>合 / 分</b> · 双击看间隔详情 · 单击柴发机组 <b>启机 / 停机</b> · 滚轮缩放 · 拖拽平移</div>
+    </section>
+
+    <aside class="trace">
+      <div class="pnl" style="flex:1 1 auto">
+        <div class="pnl-hd"><span class="dot"></span><h3>逻辑推理</h3><span class="tag">LOGIC TRACE</span></div>
+        <div class="phase">
+          <div class="phase-t" id="phaseT">待机 · 双路市电正常</div>
+          <div class="phase-s" id="phaseS">2N 分段运行，Q1 / Q2 合位，母联 Q5 分位</div>
+          <div class="phase-bar"><i id="phaseBar"></i></div>
+        </div>
+        <div class="pnl-bd" id="log"></div>
+        <div class="chconds" id="chConds"></div>
+        <div class="consts" id="consts"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="console" id="console"></footer>
+</div>
+
+<div class="mask" id="mask">  <div class="dlg">
+    <div class="dlg-hd"><span class="ico bad" id="dlgIco">!</span><span id="dlgTitle">操作被闭锁</span><span class="x" id="dlgX">✕</span></div>
+    <div class="dlg-bd" id="dlgBd"></div>
+    <div class="dlg-ft" id="dlgFt"></div>
+  </div>
+</div>
+
+<div class="scn-mask" id="scnMask">
+  <div class="scn-dlg">
+    <div class="scn-hd"><h3>场景库</h3><span class="tag">LOCAL</span><button class="scn-x" id="scnX">✕</button></div>
+    <div class="scn-save">
+      <input class="scn-in wide" id="scnName" maxlength="40" placeholder="场景名称，如：双路失电 · 柴发带载" autocomplete="off">
+      <input class="scn-in" id="scnNote" maxlength="80" placeholder="备注（选填）" autocomplete="off">
+      <input class="scn-in" id="scnAuthor" maxlength="16" placeholder="记录人（选填）" autocomplete="off">
+      <button class="scn-go" id="scnGo">保存当前画面到服务器</button>
+    </div>
+    <div class="scn-who" id="scnWho"></div>
+    <div class="scn-stat" id="scnStat">正在连接场景服务…</div>
+    <div class="scn-list" id="scnList"></div>
+  </div>
+</div>
+
+<script src="sim/ui.js"></script>
+<script src="sim/engine.js"></script>
+<script src="sim/electrical.js"></script>
+<script src="sim/cooling.js"></script>
+<script src="sim/it_hvac.js"></script>
+<script src="sim/control_faults.js"></script>
+<script src="sim/adapter.js"></script>
+<noscript><p style="padding:16px;color:#c9d8e2">本仿真沙盘需要开启 JavaScript 才能运行。</p></noscript>
+</body>
+</html>
