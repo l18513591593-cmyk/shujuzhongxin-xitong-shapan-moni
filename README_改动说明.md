@@ -14,10 +14,12 @@
 5. 去掉硬编码本机地址：SCN_API 改为相对路径 `/api/scenes`，不再在公网访问时指向 127.0.0.1:8099。
 6. 无障碍：顶部场景库 / 操作说明 / 全屏 / 复位视图按钮补 aria-label。
 
-## 未在前端处理、需在 Nginx / 网关层配置
-- 安全响应头：X-Frame-Options、CSP、X-Content-Type-Options、Referrer-Policy、HSTS
-- 静态资源缓存 Cache-Control、gzip 压缩
-- HTTP 跳转 HTTPS
+## Nginx / 网关层配置状态（2026-12-06 更新）
+- [x] 安全响应头：X-Frame-Options、CSP、X-Content-Type-Options、Referrer-Policy、HSTS（HTTP 下 HSTS 会被浏览器忽略，待启用 HTTPS 后生效）
+- [x] gzip 压缩：text/css、application/javascript、image/svg+xml（ui.js 由 325KB 压到约 115KB）
+- [x] 站点目录清理：10 个旧 `.bak` 备份移至 `/root/dc-backups/`（未删除）；后端源码 `scene_server.py` 与数据 `scenes.json` 由 Nginx 直接返回 404
+- [ ] 静态资源 Cache-Control 长缓存（待配置）
+- [ ] HTTP 跳转 HTTPS（需先部署证书）
 
 ## 上线前检查
 - [ ] 本地打开 dc_index.html，配电、暖通、UPS 面板与按钮交互正常，控制台无报错
