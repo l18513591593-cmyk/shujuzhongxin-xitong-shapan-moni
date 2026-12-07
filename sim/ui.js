@@ -860,7 +860,14 @@ function log(msg, cls){
   const div = document.createElement('div');
   div.className = 'lg ' + (cls || '');
   const t = SEQ.active ? '+' + lc().toFixed(1) + 's' : '·';
-  div.innerHTML = '<span class="t">' + t + '</span><span class="m">' + msg + '</span>';
+  const spanT = document.createElement('span');
+  spanT.className = 't';
+  spanT.textContent = t;
+  const spanM = document.createElement('span');
+  spanM.className = 'm';
+  spanM.textContent = msg;
+  div.appendChild(spanT);
+  div.appendChild(spanM);
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   while (box.children.length > 400) box.removeChild(box.firstChild);
