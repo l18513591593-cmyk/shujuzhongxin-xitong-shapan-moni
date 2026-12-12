@@ -3803,7 +3803,7 @@ const CHTANK_LB = { online: '在线', offline: '离线充冷', discharge: '在�
 /* 阀门表（BAS 1.5 §1.1.5 / §1.1.2）：1 开 / 0 关；V2 V7 V11 是调节阀，给 0~1 开度 */
 const CHVAL = {
   mech: { V1: 1, V2: 0,    V3: 0, V4: 1, V5: 0, V9: 1, V10: 1, V15: 1, V11: 0.85, V14: 0, V7: 0.35 },
-  pre:  { V1: 0, V2: 0.55, V3: 1, V4: 0, V5: 0, V9: 1, V10: 1, V15: 1, V11: 0.80, V14: 0, V7: 0.42 },
+  pre:  { V1: 0, V2: 0.55, V3: 1, V4: 1, V5: 1, V9: 1, V10: 1, V15: 1, V11: 0.80, V14: 0, V7: 0.42 },
   free: { V1: 0, V2: 1,    V3: 1, V4: 0, V5: 1, V9: 1, V10: 1, V15: 1, V11: 0.90, V14: 0, V7: 0.30 }
 };
 const CHTANKV = {
@@ -3854,17 +3854,16 @@ function chSetMode(m, manual){
   if (!CHVAL[m]) m = 'mech';
   CHST.mode = m;
   chResetValves();
-  CHST.chiller = m === 'mech';
+  CHST.chiller = m !== 'free';   /* 预冷模式冷机不停：板换预冷 + 冷机补冷 */
+  CHST.load = { mech: 78, pre: 45, free: 0 }[m];
   CHST.tower = true; CHST.cwp = true; CHST.chwp = true; CHST.secp = true;
   /* 频率设定（BAS：冷机看 6℃ 温差、预冷看板换出口 19.5℃、自然冷却看板换出口 18℃） */
   CHST.vfd = { mech: { cwp: 45, chwp: 42, fan: 60 }, pre: { cwp: 36, chwp: 44, fan: 48 }, free: { cwp: 30, chwp: 46, fan: 42 } }[m];
-  /* 冷却水回水设定 21℃(冷机) / 18℃(预冷) / 11℃(自然冷却)，见文档温度设定表 */
-  const set = { mech: [12.0, 32.0, 21.0], pre: [12.0, 28.0, 18.0], free: [12.0, 24.5, 11.0] }[m];
-  CHST.supply = set[0]; CHST.cws = set[1]; CHST.cwr = set[2];
+  /* 温度不再瞬间跳变：由 chTick 的热动态逐步逼近目标（见 chThermal） */
   CHST.hold = 0;
   if (!manual) log('▶ 制冷模式切到「' + CHMODE_LB[m] + '」：' + (
     m === 'mech' ? 'V1 开（板换冷却侧被旁通）、V3/V2 关，V4 开 V5 关，冷机满负荷' :
-    m === 'pre' ? 'V1 关、V3 开、V2 按冷凝压力调节，板换先咬掉一部分回水温度，冷机只补温差' :
+    m === 'pre' ? 'V1 关、V3 开、V2 按冷凝压力调节，V4/V5 同开：板换预冷与冷机蒸发器并联供冷，冷机负荷降到约 45%' :
     '冷机停，V1 关、V2 全开、V5 开、V4 关，冷却水经板换直接把冷冻水做到 18℃'), 'step');
 }
 function chSetTank(t, manual){
@@ -4011,12 +4010,12 @@ function chBuild(){
     + '<rect class="ch-shell" x="348" y="288" width="120" height="178" rx="6"/>'
     + [0,1,2,3].map(i => '<line class="ch-tube" x1="358" y1="' + (304 + i*38) + '" x2="458" y2="' + (304 + i*38) + '"/>').join('')
     + '<text class="lbl strong" x="408" y="366" text-anchor="middle" font-size="9.2">冷凝器</text>'
-    + '<text class="lbl val" x="408" y="382" text-anchor="middle" font-size="8">冷却水 32/37℃</text>'
+    + '<text class="lbl val" id="ch-cwt" x="408" y="382" text-anchor="middle" font-size="8">冷却水 --/--℃</text>'
     /* 右侧（冷冻侧）：蒸发器 (x=532..652, y=288..466) */
     + '<rect class="ch-shell cold" x="532" y="288" width="120" height="178" rx="6"/>'
     + [0,1,2,3].map(i => '<line class="ch-tube cold" x1="542" y1="' + (304 + i*38) + '" x2="642" y2="' + (304 + i*38) + '"/>').join('')
     + '<text class="lbl strong" x="592" y="366" text-anchor="middle" font-size="9.2">蒸发器</text>'
-    + '<text class="lbl val" x="592" y="382" text-anchor="middle" font-size="8">冷冻水 12/18℃</text>'
+    + '<text class="lbl val" id="ch-chwt" x="592" y="382" text-anchor="middle" font-size="8">冷冻水 --/--℃</text>'
     /* 制冷剂闭环：蒸发器顶→吸气(蓝)→压缩机→排气(橙红)→冷凝器顶；冷凝器底→EXV(黄)→蒸发器底 */
     + '<path d="M592 288 V234 H524" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
     + '<path d="M558 230 L548 234 L558 238 Z" fill="#38bdf8"/>'
@@ -4208,9 +4207,12 @@ function chPaint(){
     }
   }
   const ctt = document.getElementById('ch-ctt');
-  if (ctt) ctt.textContent = cwP ? '出水 ' + CHST.cws.toFixed(0) + '℃' : '停运';
-  const _engCop = (window.SIM_ENGINE && window.SIM_ENGINE.store.state.cooling && window.SIM_ENGINE.store.state.cooling.chillerCop)
-    ? window.SIM_ENGINE.store.state.cooling.chillerCop.toFixed(2) : '5.80';
+  if (ctt) ctt.textContent = cwP ? '出水 ' + CHST.cws.toFixed(1) + '℃' : '停运';
+  upTxt('#ch-cwt', '冷却水 ' + CHST.cws.toFixed(1) + '/' + CHST.cwrS.toFixed(1) + '℃');
+  upTxt('#ch-chwt', '冷冻水 ' + sup.toFixed(1) + '/' + ret.toFixed(1) + '℃');
+  /* COP 随冷却水温度与负荷变化：冷却水越热、负荷越偏离高效区，COP 越差 */
+  const _cop = Math.max(2.8, 6.4 - Math.max(0, CHST.cws - 24) * 0.09 - Math.abs(CHST.load - 70) * 0.008);
+  const _engCop = _cop.toFixed(2);
   upTxt('#ch-cop', run ? 'COP ' + _engCop + ' · ' + Math.round(CHST.load) + '%'
     : (CHST.mode === 'free' ? '板换 免费冷' : (CHST.mode === 'pre' ? '板换预冷 + 冷机' : '待机')));
   upTxt('#ch-cwpf', CHST.vfd.cwp + 'Hz');
@@ -4226,8 +4228,36 @@ function chPaint(){
   const ps = document.getElementById('pStat'); if (ps) ps.textContent = CHTANK_LB[CHST.tank];
 }
 
+/* ---------- 热动态：温度随湿球 / 负荷 / 设备状态逐步变化，不再写死 ---------- */
+function chThermal(){
+  const cwP = CHST.cwp && CHST.tower;
+  /* 冷却塔出水 = 湿球 + 逼近度（风机频率越高逼近度越小）；塔/泵停则水温向回水漂移 */
+  const approach = Math.max(2.5, 7 - CHST.vfd.fan * 0.05);
+  const cwsT = cwP ? CHST.wb + approach : CHST.cwrS;
+  CHST.cws += (cwsT - CHST.cws) * 0.08;
+  /* 冷凝器出水（回塔）= 塔出水 + 冷机排热温升；板换单独运行时温升小 */
+  const heat = CHST.chiller ? 3 + CHST.load * 0.035 : (CHST.mode === 'free' ? 2.5 : 0.5);
+  CHST.cwrS += ((CHST.cws + heat) - CHST.cwrS) * 0.08;
+  /* 冷冻水供水目标：冷机在供→12℃；板换独立→冷却水+板换逼近；蓄冷放冷→13.5℃；无冷源→向回水升 */
+  const plateOn = chOn('V2') && chOn('V3') && cwP && chOn('V5');
+  let supT;
+  if (CHST.chiller && CHST.chwp && chOn('V4')) supT = 12.0;
+  else if (plateOn && CHST.chwp) supT = Math.min(CHST.ret, CHST.cws + 2.0);
+  else if (CHST.tank === 'discharge' && CHST.soc > 0) supT = 13.5;
+  else supT = CHST.ret + 2;
+  CHST.supply += (supT - CHST.supply) * 0.06;
+  /* 回水 = 供水 + 末端温差（二次泵停则温差塌陷） */
+  const dt = CHST.secp ? 6 : 1.5;
+  CHST.ret += ((CHST.supply + dt) - CHST.ret) * 0.05;
+  /* 冷机负荷随模式与供水偏差微调 */
+  if (CHST.chiller){
+    const base = CHST.mode === 'pre' ? 45 : 78;
+    CHST.load += ((base + Math.max(0, CHST.supply - 12) * 6) - CHST.load) * 0.05;
+  } else CHST.load += (0 - CHST.load) * 0.1;
+}
 /* ---------- 蓄冷罐水位 + 模式条件计时 ---------- */
 function chTick(){
+  chThermal();
   if (CUR !== 'ch'){ if (CHST._tk){ clearInterval(CHST._tk); CHST._tk = null; } return; }
   const before = CHST.soc;
   if (CHST.tank === 'discharge') CHST.soc = Math.max(0, CHST.soc - 0.8);
@@ -4277,9 +4307,9 @@ let _chPhaseCache = '';
 function chPhase(){
   const t = { mech: '冷机制冷模式 · 冷机供冷', pre: '预冷模式 · 板换预冷 + 冷机补冷', free: '自然冷却模式 · 板换独立供冷' }[CHST.mode];
   const sub = {
-    mech: '冷却水 32/21℃，V1 旁通板换，V4 开 V5 关',
-    pre: '冷却水 28/18℃，V1 关 V3 开 V2 按冷凝压力调节',
-    free: '冷却水 24.5/11℃，V2 全开 V5 开，冷机停'
+    mech: 'V1 旁通板换，V4 开 V5 关，冷机全负荷供冷',
+    pre: 'V1 关 V3 开，V4/V5 同开，板换预冷 + 冷机补冷（负荷约 45%）',
+    free: 'V2 全开 V5 开 V4 关，板换独立供冷，冷机停'
   }[CHST.mode] + ' · 蓄冷罐' + CHTANK_LB[CHST.tank];
   const key = t + sub;
   if (key === _chPhaseCache) return;
