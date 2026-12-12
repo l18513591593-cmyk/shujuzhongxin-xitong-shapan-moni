@@ -3881,34 +3881,41 @@ function chSetTank(t, manual){
 /* ---------- 图元 ---------- */
 function chVlv(id, x, y, big){
   const o = chOn(id), pct = Math.round(chVal(id) * 100);
-  const r = big ? 9 : 8;
-  return '<g class="vlv ' + (o ? 'open' : '') + '" data-v="' + id + '">'
-    + '<rect class="hit" x="' + (x - 11) + '" y="' + (y - 11) + '" width="22" height="22"/>'
+  const mod = (id === 'V2' || id === 'V7' || id === 'V11');
+  const r = big ? 10 : 9;
+  return '<g class="vlv ' + (o ? 'open' : 'shut') + (mod ? ' mod' : '') + '" data-v="' + id + '">'
+    + '<title>' + id + ' · ' + (CH_VALNAME[id] || '') + '（点击开/关）</title>'
+    + '<rect class="hit" x="' + (x - 15) + '" y="' + (y - 20) + '" width="30" height="40" rx="4"/>'
+    + '<line class="vlv-stem" x1="' + x + '" y1="' + (y - r) + '" x2="' + x + '" y2="' + (y - r - 7) + '"/>'
+    + (mod ? '<rect class="vlv-act" x="' + (x - 6) + '" y="' + (y - r - 15) + '" width="12" height="8" rx="1.5"/>'
+           : '<circle class="vlv-wheel" cx="' + x + '" cy="' + (y - r - 10) + '" r="4.5"/>')
     + '<path d="M' + (x - r) + ' ' + (y - r) + ' L' + (x + r) + ' ' + (y + r) + ' L' + (x + r) + ' ' + (y - r) + ' Z"/>'
     + '<path d="M' + (x - r) + ' ' + (y + r) + ' L' + (x - r) + ' ' + (y - r) + ' L' + (x + r) + ' ' + (y + r) + ' Z" opacity=".55"/>'
-    + (pct > 0 && pct < 100 ? '<text class="vlvp" x="' + (x + 11) + '" y="' + (y + 13) + '">' + pct + '%</text>' : '')
-    + '<text class="vlvt" x="' + (x + 10) + '" y="' + (y - 7) + '">' + id + '</text>'
+    + '<circle class="vlv-dot" cx="' + (x + r + 3) + '" cy="' + (y - r - 2) + '" r="2.6"/>'
+    + (pct > 0 && pct < 100 ? '<text class="vlvp" x="' + (x + 13) + '" y="' + (y + 15) + '">' + pct + '%</text>' : '')
+    + '<text class="vlvt" x="' + (x + 12) + '" y="' + (y - 8) + '">' + id + '</text>'
     + '</g>';
 }
 function chPump(id, x, y, r){
   r = r || 24;
-  const k = (r / 24).toFixed(4);          /* 以 r=24 为基准整体缩放 */
+  const k = (r / 24).toFixed(4);
+  const nm = { cwp: '冷却水泵', chwp: '一次冷冻水泵', secp: '二次泵' }[id] || id;
   return '<g class="dev chp" data-p="' + id + '">'
-    + '<rect class="hit" x="' + (x - 38*k) + '" y="' + (y - 38*k) + '" width="' + (76*k) + '" height="' + (76*k) + '" rx="' + r + '"/>'
+    + '<title>' + nm + '（点击启停）</title>'
+    + '<rect class="hit" x="' + (x - 42*k) + '" y="' + (y - 42*k) + '" width="' + (84*k) + '" height="' + (84*k) + '" rx="' + r + '"/>'
     + '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">'
-    + '<path class="pmp" d="M-25 22 h50 v6 h-50 Z"/>'                 /* 底座 */
-    + '<rect class="pmp" x="-34" y="-6" width="11" height="12" rx="1"/>'  /* 进水短管 */
-    + '<rect class="pmp" x="-36" y="-9" width="4" height="18"/>'          /* 进水法兰 */
-    + '<rect class="pmp" x="4" y="-34" width="13" height="12"/>'          /* 出水短管 */
-    + '<rect class="pmp" x="2" y="-36" width="17" height="4"/>'           /* 出水法兰 */
-    + '<circle class="pmp" cx="0" cy="0" r="24"/>'                        /* 蜗壳泵体 */
+    + '<circle class="pmp-ring" cx="0" cy="0" r="31"/>'
+    + '<path class="pmp" d="M-27 23 h54 v6 h-54 Z"/>'
+    + '<rect class="pmp" x="-36" y="-7" width="13" height="14" rx="1"/>'
+    + '<rect class="pmp" x="-39" y="-10" width="4" height="20"/>'
+    + '<rect class="pmp" x="5" y="-36" width="14" height="13"/>'
+    + '<rect class="pmp" x="3" y="-39" width="18" height="4"/>'
+    + '<circle class="pmp" cx="0" cy="0" r="24"/>'
     + '<g class="spin-slow pmp-imp" id="imp-' + id + '">'
-    + '<path d="M0 -3 Q10 -14 16 -6 Q12 4 3 2 Z"/>'
-    + '<path d="M2 1 Q12 8 6 16 Q-3 13 -2 3 Z"/>'
-    + '<path d="M-2 2 Q-11 10 -16 3 Q-13 -6 -3 -3 Z"/>'
-    + '<path d="M-3 -2 Q-9 -12 -3 -17 Q5 -13 2 -4 Z"/>'
+    + [0,60,120,180,240,300].map(a => '<path transform="rotate(' + a + ')" d="M0 -2 Q9 -13 17 -7 Q13 3 3 2 Z"/>').join('')
     + '</g>'
-    + '<circle class="pmp" cx="0" cy="0" r="3"/>'                         /* 轴心 */
+    + '<circle class="pmp" cx="0" cy="0" r="3.4"/>'
+    + '<circle class="pmp-dot" cx="24" cy="-24" r="4"/>'
     + '</g></g>';
 }
 function chFan(x, y, r, id){
@@ -3952,175 +3959,237 @@ function chSeg(pts, lvl, id, n){
   return chP(pts, lvl, id) + (n === 0 ? '' : chArw(pts, n || 1, id, lvl));
 }
 
-/* ================================ 绘制 ================================ */
+/* ================================ 绘制（SCADA 风格重设计） ================================
+   布局按工艺顺序左→右：冷却塔 → 冷却泵 → 冷机/板换 → 一次泵 → 蓄冷罐 → 二次泵 → 分集水器 → 列间空调
+   色系：冷却水=橙（供）/金（回）· 冷冻水=青（供）/蓝紫（回）· 运行=绿 · 停机=灰 · 故障=红
+   ========================================================================================= */
+function chBadge(x, y, w, label, id, val, cls){
+  return '<g class="ch-badge ' + (cls || '') + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="5"/>'
+    + '<text class="ch-badge-lb" x="' + (x + 10) + '" y="' + (y + 14) + '">' + label + '</text>'
+    + '<text class="ch-badge-v" id="' + id + '" x="' + (x + w - 10) + '" y="' + (y + 27) + '" text-anchor="end">' + val + '</text></g>';
+}
 function chBuild(){
   beginBuild();
   const Z = B.z, W = B.w, D = B.d, T = B.t;
 
-  T.push(txt(44, 56, '水冷系统 · 冷机 / 板换 / 冷却塔 / 蓄冷罐（按 BAS V1.5 逻辑）', 'strong', null, 13));
-  T.push(txt(44, 72, '一套冷冻单元 = 冷机 + 板换 + 冷却泵 + 冷冻泵 + 冷却塔；三种制冷模式 + 蓄冷罐四态', 'val', null, 10.2));
+  /* ---------- 顶部模式横幅：当前模式 + 水流路径 + 关键 KPI ---------- */
+  Z.push('<rect class="ch-banner" x="40" y="12" width="1680" height="62" rx="8"/>');
+  T.push(txt(62, 40, '水冷系统', 'ch-title', null, 19));
+  T.push(txt(62, 62, '冷机 / 板换 / 冷却塔 / 蓄冷罐 · BAS V1.5', 'val', null, 10));
+  T.push('<g class="ch-mode-pill"><rect x="300" y="24" width="150" height="38" rx="19"/>'
+    + '<circle class="ch-mode-dot" cx="326" cy="43" r="6"/>'
+    + '<text class="ch-mode-t" id="ch-b-mode" x="382" y="49" text-anchor="middle">冷机制冷</text></g>');
+  T.push('<text class="ch-path" id="ch-b-path" x="472" y="49">冷却塔 → 冷却泵 → 冷凝器 → 塔 ｜ 蒸发器 → 一次泵 → 蓄冷罐 → 二次泵 → 列间空调</text>');
+  T.push(chBadge(1180, 26, 150, '冷冻供/回水', 'ch-b-sup', '--/--℃', 'cold'));
+  T.push(chBadge(1342, 26, 150, '冷机 COP·负荷', 'ch-b-cop', '--', 'warm'));
+  T.push(chBadge(1504, 26, 196, '蓄冷量 · 湿球', 'ch-b-soc', '--', 'cold'));
 
-  Z.push('<rect class="zone" x="40" y="88" width="770" height="790" rx="6"/>');
-  T.push(txt(54, 106, '冷冻单元 · 冷机 / 板换 / 冷却塔（冷却水侧 + 冷冻水侧）', 'zone-t', null, 10.2));
-  Z.push('<rect class="zone" x="824" y="88" width="900" height="790" rx="6"/>');
-  T.push(txt(838, 106, '输配 · 蓄冷罐 / 分集水器 / 二次泵 / CRAH', 'zone-t', null, 10.2));
+  /* ---------- 分区 ---------- */
+  Z.push('<rect class="zone ch-zone-a" x="40" y="88" width="770" height="790" rx="8"/>');
+  T.push(txt(56, 110, '① 冷源侧 · 冷却水环（橙）+ 冷机 / 板换', 'zone-t ch-zone-t', null, 11));
+  Z.push('<rect class="zone ch-zone-b" x="824" y="88" width="900" height="790" rx="8"/>');
+  T.push(txt(840, 110, '② 输配侧 · 冷冻水环（青）蓄冷罐 / 二次泵 / 列间空调', 'zone-t ch-zone-t', null, 11));
 
-  /* ================= 冷却塔 ================= */
-  D.push('<g><rect class="ct" x="60" y="108" width="170" height="110" rx="4"/>'
-    + '<rect class="ct-basin" x="60" y="218" width="170" height="26"/>'
-    + chFan(145, 130, 15, 'ctfan')
-    + '<text class="lbl strong" x="145" y="200" text-anchor="middle" font-size="10">冷却塔 CT-01</text>'
-    + '<text class="lbl val" id="ch-ctt" x="145" y="212" text-anchor="middle" font-size="8.4">出水 32℃</text>'
+  /* ================= 冷却塔：风机 + 喷淋 + 填料 + 集水盘 ================= */
+  D.push('<g class="ch-eq" id="eq-tower">'
+    + '<path class="ct" d="M72 150 L84 118 H206 L218 150 V244 H72 Z"/>'
+    + '<rect class="ct-deck" x="84" y="118" width="122" height="10"/>'
+    + chFan(145, 138, 17, 'ctfan')
+    + '<line class="ct-spraybar" x1="82" y1="162" x2="208" y2="162"/>'
+    + [0,1,2,3,4,5].map(i => '<path class="ct-noz" d="M' + (92 + i*22) + ' 162 l4 7 h-8 Z"/>').join('')
+    + [0,1,2,3].map(i => '<path class="ct-fill" d="M78 ' + (182 + i*11) + ' l18 -8 l18 8 l18 -8 l18 8 l18 -8 l18 8 l18 -8"/>').join('')
+    + '<rect class="ct-basin" x="72" y="226" width="146" height="18"/>'
+    + '<line class="ct-lv" x1="76" y1="233" x2="214" y2="233"/>'
+    + '<circle class="ch-st" id="st-tower" cx="206" cy="128" r="5"/>'
+    + '<text class="lbl strong" x="145" y="208" text-anchor="middle" font-size="11">冷却塔 CT-01</text>'
+    + '<text class="lbl val" id="ch-ctt" x="108" y="221" text-anchor="middle" font-size="9.5">出水 --℃</text>'
+    + '<text class="lbl val" id="ch-wb-t" x="186" y="221" text-anchor="middle" font-size="9.5">湿球 --℃</text>'
     + '</g>');
-  T.push('<g id="ctrain">' + [0,1,2,3,4,5,6].map(i =>
-    '<line class="ct-rain" x1="' + (72 + i*24) + '" y1="148" x2="' + (72 + i*24) + '" y2="' + (170 + (i%3)*14) + '"/>').join('') + '</g>');
+  T.push('<g id="ctrain">' + [0,1,2,3,4,5,6,7].map(i =>
+    '<line class="ct-rain" x1="' + (84 + i*17) + '" y1="170" x2="' + (84 + i*17) + '" y2="' + (190 + (i%3)*12) + '"/>').join('') + '</g>');
 
-  /* ================= 冷却水：塔 → V9 → 冷却泵 → 冷凝器 ∥ 板换 → V10 → 塔 ================= */
-  W.push(chSeg([[145,244],[145,300],[226,300]], 'ch-cw', 'p-cw0', 0));
+  /* ================= 冷却水环 ================= */
+  W.push(chSeg([[145,244],[145,300],[214,300]], 'ch-cw', 'p-cw0', 0));
   D.push(chVlv('V9', 145, 272));
   D.push(chPump('cwp', 250, 300, 24));
-  T.push(txt(250, 344, '冷却水泵', 'val', 'middle', 9.2));
-  T.push('<text class="lbl val" id="ch-cwpf" x="250" y="356" text-anchor="middle" font-size="8.2">45Hz</text>');
+  T.push(txt(250, 350, '冷却水泵', 'strong', 'middle', 10));
+  T.push('<text class="lbl val ch-freq" id="ch-cwpf" x="250" y="365" text-anchor="middle" font-size="9.5">45Hz</text>');
 
-  W.push(chSeg([[274,300],[300,300],[300,420],[348,420]], 'ch-cw', 'p-cw1', 1));
+  W.push(chSeg([[286,300],[300,300],[300,420],[348,420]], 'ch-cw', 'p-cw1', 1));
   W.push(chSeg([[300,300],[300,506],[470,506]], 'ch-cw', 'p-cw2', 1));
-  /* 旁通桥：从 V2 取水点直接跨到出口，V1 开 = 板换冷却侧被短路（冷机模式） */
   W.push(chSeg([[470,506],[600,506]], 'ch-cw', 'p-cwby', 1));
   D.push(chVlv('V1', 535, 506));
+  T.push(txt(535, 486, '板换旁通', 'val', 'middle', 8.5));
   W.push(chSeg([[470,506],[470,560]], 'ch-cw', 'p-cw3', 0));
   D.push(chVlv('V2', 470, 533, true));
   W.push(chSeg([[600,560],[600,506]], 'ch-cw', 'p-cw4', 0));
   D.push(chVlv('V3', 600, 533));
   W.push(chSeg([[600,506],[700,506],[700,130],[320,130]], 'ch-cwR', 'p-cw5', 2));
-  W.push(chSeg([[348,330],[320,330],[320,130],[210,130],[210,118]], 'ch-cwR', 'p-cw6', 2));
+  W.push(chSeg([[348,330],[320,330],[320,130],[214,130]], 'ch-cwR', 'p-cw6', 2));
   D.push(chVlv('V10', 320, 176));
+  T.push(txt(510, 122, '冷却水回塔（热）', 'val ch-loop-lb warm', 'middle', 9));
 
-  /* ================= 冷机（左侧冷却侧=冷凝器 · 右侧冷冻侧=蒸发器 · 顶部居中压缩机） ================= */
-  T.push(txt(330, 182, '变频离心式冷水机组 CH-01', 'strong', null, 10.4));
-  T.push('<text class="lbl val" id="ch-cop" x="668" y="182" text-anchor="end" font-size="9.2">COP 5.8 · 78%</text>');
-  D.push('<g id="ch-chl"><rect class="chl" x="330" y="190" width="340" height="290" rx="8"/>'
-    /* 顶部居中：离心压缩机 (cx=500, cy=234, r=24) */
-    + '<circle class="ch-comp" cx="500" cy="234" r="24"/>'
-    + '<rect class="ch-comp" x="474" y="230" width="8" height="8"/>'
-    + '<rect class="ch-comp" x="518" y="230" width="8" height="8"/>'
-    + '<g class="spin-slow" id="comp-rot"><path class="ch-scroll" stroke="#c9a24a" fill="none" stroke-width="2.4" d="M502.5 234.0 L502.7 234.7 L502.8 235.5 L502.5 236.4 L502.0 237.2 L501.3 237.9 L500.3 238.4 L499.1 238.7 L497.9 238.6 L496.6 238.2 L495.4 237.4 L494.4 236.3 L493.7 234.9 L493.3 233.3 L493.4 231.5 L494.0 229.8 L495.0 228.2 L496.4 226.8 L498.3 225.8 L500.4 225.3 L502.6 225.4 L504.8 226.0 L506.8 227.2 L508.6 229.0 L509.9 231.2 L510.6 233.7 L510.7 236.4 L510.0 239.1 L508.7 241.6 L506.7 243.8 L504.2 245.5 L501.2 246.5 L498.1 246.7 L494.8 246.1 L491.8 244.7 L489.1 242.6 L487.1 239.8 L485.7 236.4 L485.2 232.8 L485.7 229.1 L487.1 225.5 L489.4 222.3 L492.4 219.8 L496.1 218.0 L500.2 217.2 L504.4 217.5 L508.5 218.8 L512.2 221.2 L515.3 224.4 L517.5 228.4 L518.7 232.9 L518.7 237.6 L517.5 242.3 L515.1 246.6 L511.8 250.2"/><path class="ch-scroll" stroke="#c9a24a" fill="none" stroke-width="2.4" d="M497.5 234.0 L497.3 233.3 L497.2 232.5 L497.5 231.6 L498.0 230.8 L498.7 230.1 L499.7 229.6 L500.9 229.3 L502.1 229.4 L503.4 229.8 L504.6 230.6 L505.6 231.7 L506.3 233.1 L506.7 234.7 L506.6 236.5 L506.0 238.2 L505.0 239.8 L503.6 241.2 L501.7 242.2 L499.6 242.7 L497.4 242.6 L495.2 242.0 L493.2 240.8 L491.4 239.0 L490.1 236.8 L489.4 234.3 L489.3 231.6 L490.0 228.9 L491.3 226.4 L493.3 224.2 L495.8 222.5 L498.8 221.5 L501.9 221.3 L505.2 221.9 L508.2 223.3 L510.9 225.4 L512.9 228.2 L514.3 231.6 L514.8 235.2 L514.3 238.9 L512.9 242.5 L510.6 245.7 L507.6 248.2 L503.9 250.0 L499.8 250.8 L495.6 250.5 L491.5 249.2 L487.8 246.8 L484.7 243.6 L482.5 239.6 L481.3 235.1 L481.3 230.4 L482.5 225.7 L484.9 221.4 L488.2 217.8"/></g>'
-    + '<circle class="ch-scroll" cx="500" cy="234" r="2.6"/>'
-    + '<text class="lbl strong" x="500" y="272" text-anchor="middle" font-size="8.8">压缩机</text>'
-    /* 左侧（冷却侧）：冷凝器 (x=348..468, y=288..466) */
-    + '<rect class="ch-shell" x="348" y="288" width="120" height="178" rx="6"/>'
-    + [0,1,2,3].map(i => '<line class="ch-tube" x1="358" y1="' + (304 + i*38) + '" x2="458" y2="' + (304 + i*38) + '"/>').join('')
-    + '<text class="lbl strong" x="408" y="366" text-anchor="middle" font-size="9.2">冷凝器</text>'
-    + '<text class="lbl val" id="ch-cwt" x="408" y="382" text-anchor="middle" font-size="8">冷却水 --/--℃</text>'
-    /* 右侧（冷冻侧）：蒸发器 (x=532..652, y=288..466) */
-    + '<rect class="ch-shell cold" x="532" y="288" width="120" height="178" rx="6"/>'
-    + [0,1,2,3].map(i => '<line class="ch-tube cold" x1="542" y1="' + (304 + i*38) + '" x2="642" y2="' + (304 + i*38) + '"/>').join('')
-    + '<text class="lbl strong" x="592" y="366" text-anchor="middle" font-size="9.2">蒸发器</text>'
-    + '<text class="lbl val" id="ch-chwt" x="592" y="382" text-anchor="middle" font-size="8">冷冻水 --/--℃</text>'
-    /* 制冷剂闭环：蒸发器顶→吸气(蓝)→压缩机→排气(橙红)→冷凝器顶；冷凝器底→EXV(黄)→蒸发器底 */
-    + '<path d="M592 288 V234 H524" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="M558 230 L548 234 L558 238 Z" fill="#38bdf8"/>'
-    + '<text class="lbl val" x="558" y="226" text-anchor="middle" font-size="7.6" fill="#7dd3fc">吸气</text>'
-    + '<path d="M476 234 H408 V288" fill="none" stroke="#f97316" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="M440 230 L430 234 L440 238 Z" fill="#f97316"/>'
-    + '<text class="lbl val" x="442" y="226" text-anchor="middle" font-size="7.6" fill="#fdba74">排气</text>'
-    + '<path d="M468 420 H532" fill="none" stroke="#eab308" stroke-width="2.2" stroke-dasharray="4 2"/>'
-    + '<path d="M492 413 L508 420 L492 427 Z" fill="#facc15"/>'
-    + '<path d="M508 413 L492 420 L508 427 Z" fill="#facc15" opacity=".7"/>'
-    + '<text class="lbl val" x="500" y="440" text-anchor="middle" font-size="7.6" fill="#fde047">EXV</text>'
+  /* ================= 变频离心冷机：离心叶轮 + 冷凝器/蒸发器/EXV ================= */
+  T.push(txt(330, 172, '变频离心式冷水机组 CH-01', 'strong', null, 12));
+  T.push('<circle class="ch-st" id="st-chiller" cx="656" cy="166" r="5"/>');
+  D.push('<g id="ch-chl"><rect class="chl" x="330" y="184" width="340" height="300" rx="10"/>'
+    /* 离心压缩机：蜗壳 + 后弯叶轮（非涡旋螺旋） */
+    + '<circle class="ch-comp" cx="500" cy="238" r="30"/>'
+    + '<path class="ch-volute" d="M500 208 a30 30 0 1 1 -21 51 l14 -6 a22 22 0 1 0 7 -45 Z"/>'
+    + '<g class="spin-slow" id="comp-rot">'
+    + [0,40,80,120,160,200,240,280,320].map(a =>
+        '<path class="ch-vane" transform="rotate(' + a + ' 500 238)" d="M500 238 Q514 230 520 216 Q510 224 502 232 Z"/>').join('')
+    + '</g>'
+    + '<circle class="ch-hub" cx="500" cy="238" r="6"/>'
+    + '<rect class="ch-motor" x="536" y="226" width="34" height="24" rx="3"/>'
+    + '<text class="lbl val" x="553" y="241" text-anchor="middle" font-size="8">VFD</text>'
+    + '<text class="lbl strong" x="500" y="282" text-anchor="middle" font-size="9.5">离心压缩机</text>'
+    /* 冷凝器（左，冷却侧）/ 蒸发器（右，冷冻侧）：卧式筒体 + 管束 + 端盖 */
+    + '<rect class="ch-shell" x="344" y="296" width="128" height="168" rx="14"/>'
+    + '<path class="ch-cap" d="M344 310 a14 14 0 0 1 14 -14 h100 a14 14 0 0 1 14 14 Z"/>'
+    + [0,1,2,3,4].map(i => '<line class="ch-tube" x1="354" y1="' + (322 + i*30) + '" x2="462" y2="' + (322 + i*30) + '"/>').join('')
+    + '<text class="lbl strong" x="408" y="402" text-anchor="middle" font-size="11">冷凝器</text>'
+    + '<text class="lbl val" id="ch-cwt" x="408" y="420" text-anchor="middle" font-size="9.5">冷却水 --/--℃</text>'
+    + '<rect class="ch-shell cold" x="528" y="296" width="128" height="168" rx="14"/>'
+    + '<path class="ch-cap cold" d="M528 310 a14 14 0 0 1 14 -14 h100 a14 14 0 0 1 14 14 Z"/>'
+    + [0,1,2,3,4].map(i => '<line class="ch-tube cold" x1="538" y1="' + (322 + i*30) + '" x2="646" y2="' + (322 + i*30) + '"/>').join('')
+    + '<text class="lbl strong" x="592" y="402" text-anchor="middle" font-size="11">蒸发器</text>'
+    + '<text class="lbl val" id="ch-chwt" x="592" y="420" text-anchor="middle" font-size="9.5">冷冻水 --/--℃</text>'
+    /* 制冷剂回路 */
+    + '<path d="M592 296 V238 H534" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M560 234 L549 238 L560 242 Z" fill="#38bdf8"/>'
+    + '<text class="lbl val" x="562" y="228" text-anchor="middle" font-size="8.5" fill="#7dd3fc">吸气</text>'
+    + '<path d="M470 238 H408 V296" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M442 234 L431 238 L442 242 Z" fill="#f97316"/>'
+    + '<text class="lbl val" x="440" y="228" text-anchor="middle" font-size="8.5" fill="#fdba74">排气</text>'
+    + '<path d="M472 436 H528" fill="none" stroke="#eab308" stroke-width="2.4" stroke-dasharray="5 3"/>'
+    + '<path d="M493 429 L509 436 L493 443 Z" fill="#facc15"/>'
+    + '<path d="M507 429 L491 436 L507 443 Z" fill="#facc15" opacity=".7"/>'
+    + '<text class="lbl val" x="500" y="458" text-anchor="middle" font-size="8.5" fill="#fde047">电子膨胀阀 EXV</text>'
+    + '</g>');
+  T.push(chBadge(330, 494, 170, 'COP · 负荷', 'ch-cop', '--', 'warm'));
+  T.push(txt(670, 518, '预冷时板换与冷机并联，负荷≈45%', 'val', 'end', 9));
+
+  /* ================= 板式换热器：人字纹板片 + 四接口温度 ================= */
+  D.push('<g class="ch-eq" id="eq-hx"><rect class="hx" x="430" y="560" width="190" height="110" rx="6"/>'
+    + [0,1,2,3,4,5,6].map(i => '<path class="hx-pl" d="M' + (444 + i*24) + ' 568 l12 20 l-12 20 l12 20 l-12 20 l12 14"/>').join('')
+    + '<circle class="hx-port warm" cx="470" cy="560" r="5"/><circle class="hx-port warm" cx="600" cy="560" r="5"/>'
+    + '<circle class="hx-port cold" cx="470" cy="670" r="5"/><circle class="hx-port cold" cx="600" cy="670" r="5"/>'
+    + '<rect class="ch-tag" x="462" y="592" width="126" height="46" rx="5"/>'
+    + '<text class="lbl strong" x="525" y="610" text-anchor="middle" font-size="11">板式换热器 HX-01</text>'
+    + '<text class="lbl val" id="ch-hx-t" x="525" y="628" text-anchor="middle" font-size="9">冷却 --℃ · 冷冻 --℃</text>'
+    + '<text class="lbl val" x="452" y="552" text-anchor="middle" font-size="8.5">冷却进</text>'
+    + '<text class="lbl val" x="618" y="552" text-anchor="middle" font-size="8.5">冷却出</text>'
+    + '<text class="lbl val" x="452" y="688" text-anchor="middle" font-size="8.5">冷冻回</text>'
+    + '<text class="lbl val" x="618" y="688" text-anchor="middle" font-size="8.5">冷冻供</text>'
     + '</g>');
 
-  /* ================= 板式换热器 ================= */
-  D.push('<g><rect class="hx" x="430" y="560" width="190" height="110" rx="4"/>'
-    + [0,1,2,3,4,5,6,7].map(i => '<line class="hx-pl" x1="' + (442 + i*22) + '" y1="568" x2="' + (442 + i*22) + '" y2="662"/>').join('')
-    + '<text class="lbl strong" x="525" y="606" text-anchor="middle" font-size="10">板式换热器 HX-01</text>'
-    + '<text class="lbl val" x="525" y="620" text-anchor="middle" font-size="8.4">冷却水 / 冷冻水</text>'
-    + '</g>');
-
-  /* ================= 冷冻水：蒸发器 / 板换 → 一次泵 → 蓄冷罐 ================= */
+  /* ================= 冷冻水：蒸发器 / 板换 → 一次泵 ================= */
   D.push(chPump('chwp', 760, 250, 26));
-  T.push(txt(760, 296, '一次冷冻泵', 'val', 'middle', 9.2));
-  T.push('<text class="lbl val" id="ch-chwpf" x="760" y="308" text-anchor="middle" font-size="8.2">42Hz</text>');
+  T.push(txt(760, 300, '一次冷冻泵', 'strong', 'middle', 10));
+  T.push('<text class="lbl val ch-freq" id="ch-chwpf" x="760" y="315" text-anchor="middle" font-size="9.5">42Hz</text>');
 
-  W.push(chSeg([[652,350],[720,350]], 'ch-chw', 'p-chw1', 1));
-  /* 冷机与板换共用这段立管：谁在供都得亮，不能只挂在冷机上 */
-  W.push(chSeg([[720,350],[720,250],[734,250]], 'ch-chw', 'p-chw1b', 2));
-  D.push(chVlv('V4', 690, 350));           /* 冷机蒸发器阀 */
+  W.push(chSeg([[656,350],[720,350]], 'ch-chw', 'p-chw1', 1));
+  W.push(chSeg([[720,350],[720,250],[724,250]], 'ch-chw', 'p-chw1b', 2));
+  D.push(chVlv('V4', 690, 350));
   W.push(chSeg([[600,670],[600,720],[720,720],[720,350]], 'ch-chw', 'p-chw4', 2));
-  D.push(chVlv('V5', 660, 720));           /* 板换冷冻侧出口阀 */
-
-  /* 回水总管 → 蒸发器(右侧) / 板换冷冻侧 */
-  W.push(chSeg([[592,466],[592,490],[140,490],[140,790]], 'ch-chwR', 'p-chw2', 2));
-  D.push(chVlv('V14', 244, 490));          /* 手动按需阀 */
+  D.push(chVlv('V5', 660, 720));
+  W.push(chSeg([[592,464],[592,490],[140,490],[140,790]], 'ch-chwR', 'p-chw2', 2));
+  D.push(chVlv('V14', 244, 490));
   W.push(chSeg([[470,670],[470,790]], 'ch-chwR', 'p-chw3', 1));
+  T.push(txt(140, 478, '冷冻回水总管', 'val ch-loop-lb cold', 'middle', 9));
 
-  /* ================= 蓄冷罐（V8 在线 / V6 离线旁通 / V12 出水 / V13 回水） ================= */
-  D.push('<g>'
-    + '<rect class="tank" x="880" y="300" width="130" height="340" rx="10"/>'
-    + '<rect class="tank-w" id="tank-warm" x="885" y="305" width="120" height="150" rx="8"/>'
-    + '<rect class="tank-c" id="tank-cold" x="885" y="455" width="120" height="180" rx="8"/>'
-    + '<line class="tank-line" id="tank-line" x1="885" y1="455" x2="1005" y2="455"/>'
-    + '<text class="lbl strong" x="945" y="330" text-anchor="middle" font-size="9.4">蓄冷罐 TES-01</text>'
-    + '<text class="lbl" x="945" y="344" text-anchor="middle" font-size="7.6" fill="#ffb3a0">上布水器 · 进水</text>'
-    + '<text class="lbl" x="890" y="630" font-size="7.4" fill="#8fd8ff">下布水器</text>'
-    + '<text class="lbl" id="tank-soc" x="1002" y="630" text-anchor="end" font-size="9" fill="#7fe3ff">62%</text>'
-    + '<text class="lbl" id="tank-tc" x="945" y="450" text-anchor="middle" font-size="7.4" fill="#ffd27a">斜温层</text>'
+  /* ================= 蓄冷罐：斜温层 + 大字蓄冷量 + 刻度 ================= */
+  D.push('<g class="ch-eq" id="eq-tank">'
+    + '<rect class="tank" x="880" y="300" width="130" height="340" rx="12"/>'
+    + '<rect class="tank-w" id="tank-warm" x="886" y="306" width="118" height="149" rx="9"/>'
+    + '<rect class="tank-c" id="tank-cold" x="886" y="455" width="118" height="179" rx="9"/>'
+    + '<line class="tank-line" id="tank-line" x1="886" y1="455" x2="1004" y2="455"/>'
+    + [0,25,50,75,100].map(v => { const y = 634 - v * 3.28;
+        return '<line class="tank-tick" x1="1004" y1="' + y + '" x2="1012" y2="' + y + '"/>'
+             + '<text class="lbl val" x="1016" y="' + (y + 3) + '" font-size="8">' + v + '</text>'; }).join('')
+    + '<text class="lbl strong" x="945" y="330" text-anchor="middle" font-size="11">蓄冷罐 TES-01</text>'
+    + '<text class="lbl" x="945" y="346" text-anchor="middle" font-size="8.5" fill="#ffb3a0">上布水器 · 暖水区</text>'
+    + '<text class="lbl" id="tank-tc" x="945" y="448" text-anchor="middle" font-size="9" fill="#ffd27a">斜温层</text>'
+    + '<text class="ch-soc-big" id="tank-soc" x="945" y="592" text-anchor="middle">62%</text>'
+    + '<text class="lbl" x="945" y="612" text-anchor="middle" font-size="8.5" fill="#8fd8ff">蓄冷量 · 下布水器</text>'
     + '</g>');
 
-  /* 一次泵 → 单元总阀 V15 → 罐顶（V8 在线阀） */
-  W.push(chSeg([[786,250],[945,250],[945,306]], 'ch-chw', 'p-chw5', 2));
+  W.push(chSeg([[796,250],[945,250],[945,300]], 'ch-chw', 'p-chw5', 2));
   D.push(chVlv('V15', 862, 250));
   D.push(chVlv('V8', 945, 276));
-  /* 离线旁通：V8 关时水走 V6 绕过罐 */
   W.push(chSeg([[945,250],[1045,250],[1045,700],[945,700]], 'ch-chw', 'p-tkbp', 2));
   D.push(chVlv('V6', 1045, 470));
-  /* 罐底 → V12 → 二次泵 */
+  T.push(txt(1058, 466, '离线旁通', 'val', null, 8.5));
   W.push(chSeg([[945,640],[945,700]], 'ch-chw', 'p-tk1', 0));
-  W.push(chSeg([[945,700],[1053,700]], 'ch-chw', 'p-tk2', 1));
+  W.push(chSeg([[945,700],[1039,700]], 'ch-chw', 'p-tk2', 1));
   D.push(chVlv('V12', 1000, 700));
-  /* 罐回水 / 充冷放冷支路：回水总管 → V13 → 罐下部 */
   W.push(chSeg([[820,790],[820,600],[880,600]], 'ch-chwR', 'p-tk3', 2));
   D.push(chVlv('V13', 848, 600));
 
   D.push(chPump('secp', 1075, 700, 22));
-  T.push(txt(1075, 742, '二次泵', 'val', 'middle', 9));
-  W.push(chSeg([[1097,700],[1097,200],[1120,200]], 'ch-chw', 'p-s0', 2));
-  D.push(chVlv('V11', 1097, 430));          /* 供水总管调节阀，装在二次泵出口立管上 */
+  T.push(txt(1075, 744, '二次泵', 'strong', 'middle', 10));
+  W.push(chSeg([[1097,700],[1097,200],[1115,200]], 'ch-chw', 'p-s0', 2));
+  D.push(chVlv('V11', 1097, 430, true));
+  T.push(txt(1084, 424, '总管调节', 'val', 'end', 8.5));
 
-  /* ================= 分水器 / 集水器 / 压差旁通 ================= */
-  D.push('<g><rect class="hdr" id="ch-hdrS" data-lv="ch-chw" x="1115" y="192" width="565" height="16" rx="8"/>'
-    + '<text class="lbl strong" x="1119" y="184" font-size="10">分水器</text>'
-    + '<text class="lbl val" id="ch-sup" x="1676" y="184" text-anchor="end" font-size="9.8">供水 12.0℃</text>'
-    + '<rect class="hdr" id="ch-hdrR" data-lv="ch-chwR" x="1115" y="640" width="565" height="16" rx="8"/>'
-    + '<text class="lbl strong" x="1136" y="678" font-size="10">集水器</text>'
-    + '<text class="lbl val" id="ch-ret" x="1676" y="678" text-anchor="end" font-size="9.8">回水 18.0℃</text></g>');
-  W.push(chSeg([[1115,648],[1115,790],[140,790]], 'ch-chwR', 'p-rm1', 3));
-  /* V7 末端压差旁通：分水器 ↔ 集水器 */
-  W.push(chSeg([[1665,208],[1665,640]], 'ch-chwR', 'p-bp7', 2));
+  /* ================= 分水器 / 集水器 ================= */
+  D.push('<g><rect class="hdr" id="ch-hdrS" data-lv="ch-chw" x="1115" y="192" width="565" height="18" rx="9"/>'
+    + '<text class="lbl strong" x="1122" y="184" font-size="11">分水器（供水）</text>'
+    + '<rect class="hdr" id="ch-hdrR" data-lv="ch-chwR" x="1115" y="640" width="565" height="18" rx="9"/>'
+    + '<text class="lbl strong" x="1122" y="680" font-size="11">集水器（回水）</text></g>');
+  T.push(chBadge(1420, 146, 260, '冷冻水供 / 回', 'ch-supret', '-- / --℃', 'cold'));
+  T.push('<text class="lbl val" id="ch-sup" x="1676" y="184" text-anchor="end" font-size="10">供水 --℃</text>');
+  T.push('<text class="lbl val" id="ch-ret" x="1676" y="680" text-anchor="end" font-size="10">回水 --℃</text>');
+  W.push(chSeg([[1115,649],[1115,790],[140,790]], 'ch-chwR', 'p-rm1', 3));
+  W.push(chSeg([[1665,210],[1665,640]], 'ch-chwR', 'p-bp7', 2));
   D.push(chVlv('V7', 1665, 424, true));
+  T.push(txt(1652, 418, '压差旁通', 'val', 'end', 8.5));
 
-  /* ================= 末端 CRAH ×3 ================= */
-  [[1205, 'CRAH-1', 'V16'], [1375, 'CRAH-2', 'V17'], [1545, 'CRAH-3', 'V18']].forEach(([cx, nm, v]) => {
-    W.push(chSeg([[cx,208],[cx,270]], 'ch-chw', 'p-s' + cx, 0));
+  /* ================= 末端：列间空调 ×3（冷/热通道 + 机柜列） ================= */
+  [[1205, '列间空调-1', 'V16'], [1375, '列间空调-2', 'V17'], [1545, '列间空调-3', 'V18']].forEach(([cx, nm, v]) => {
+    W.push(chSeg([[cx,210],[cx,270]], 'ch-chw', 'p-s' + cx, 0));
     W.push(chSeg([[cx,600],[cx,640]], 'ch-chwR', 'p-r' + cx, 0));
-    D.push(chVlv(v, cx, 238));
-    D.push('<g><rect class="crac" x="' + (cx-78) + '" y="270" width="156" height="330" rx="5"/>'
-      + '<text class="lbl strong" x="' + cx + '" y="292" text-anchor="middle" font-size="9.6">' + nm + '</text>'
-      + '<rect class="crac-coil" x="' + (cx-58) + '" y="306" width="116" height="70" rx="3"/>'
-      + [0,1,2,3,4].map(i => '<line class="ch-tube cold" x1="' + (cx-52) + '" y1="' + (314 + i*15) + '" x2="' + (cx+52) + '" y2="' + (314 + i*15) + '"/>').join('')
-      + '<text class="lbl val" x="' + cx + '" y="394" text-anchor="middle" font-size="7.6">盘管</text>'
-      + chFan(cx, 470, 26, 'fan' + cx)
-      + '<text class="lbl val" id="ch-sup' + cx + '" x="' + cx + '" y="580" text-anchor="middle" font-size="8.2">送风 24℃</text></g>');
+    D.push(chVlv(v, cx, 240));
+    D.push('<g class="ch-eq inrow">'
+      + '<rect class="aisle cold" x="' + (cx-78) + '" y="270" width="26" height="330"/>'
+      + '<rect class="aisle hot" x="' + (cx+52) + '" y="270" width="26" height="330"/>'
+      + '<text class="aisle-lb" x="' + (cx-65) + '" y="440" text-anchor="middle" transform="rotate(-90 ' + (cx-65) + ' 440)">冷通道</text>'
+      + '<text class="aisle-lb hot" x="' + (cx+65) + '" y="440" text-anchor="middle" transform="rotate(-90 ' + (cx+65) + ' 440)">热通道</text>'
+      + '<rect class="crac" x="' + (cx-52) + '" y="270" width="104" height="330" rx="6"/>'
+      + '<text class="lbl strong" x="' + cx + '" y="294" text-anchor="middle" font-size="10.5">' + nm + '</text>'
+      + '<rect class="crac-coil" x="' + (cx-40) + '" y="306" width="80" height="64" rx="3"/>'
+      + [0,1,2,3].map(i => '<path class="ch-tube cold" d="M' + (cx-36) + ' ' + (316 + i*14) + ' h72" fill="none"/>').join('')
+      + '<text class="lbl val" x="' + cx + '" y="386" text-anchor="middle" font-size="8.5">冷冻水盘管</text>'
+      + chFan(cx, 452, 30, 'fan' + cx)
+      + '<text class="lbl val" x="' + cx + '" y="502" text-anchor="middle" font-size="8.5">EC 风机</text>'
+      + [0,1,2].map(i => '<rect class="rack" x="' + (cx-40 + i*28) + '" y="520" width="22" height="44" rx="2"/>').join('')
+      + '<text class="lbl val" id="ch-sup' + cx + '" x="' + cx + '" y="584" text-anchor="middle" font-size="9.5">送风 --℃</text>'
+      + '</g>');
   });
 
   /* ================= 补水定压 ================= */
-  D.push('<g><rect class="hx" x="250" y="656" width="120" height="64" rx="4"/>'
-    + '<text class="lbl strong" x="310" y="678" text-anchor="middle" font-size="9.4">补水定压</text>'
-    + '<text class="lbl val" x="310" y="692" text-anchor="middle" font-size="8">0.35MPa</text>'
-    + '<text class="lbl val" id="ch-mu" x="310" y="706" text-anchor="middle" font-size="8">0.6 m³/h</text></g>');
-  W.push(chSeg([[310,720],[310,790]], 'ch-chw', 'p-mu', 1));
+  D.push('<g class="ch-eq"><rect class="hx" x="250" y="656" width="130" height="70" rx="6"/>'
+    + '<circle class="ch-gauge" cx="282" cy="686" r="14"/>'
+    + '<line class="ch-needle" x1="282" y1="686" x2="290" y2="678"/>'
+    + '<text class="lbl strong" x="344" y="682" text-anchor="middle" font-size="10">补水定压</text>'
+    + '<text class="lbl val" x="344" y="698" text-anchor="middle" font-size="9">0.35 MPa</text>'
+    + '<text class="lbl val" id="ch-mu" x="315" y="716" text-anchor="middle" font-size="9">0.6 m³/h</text></g>');
+  W.push(chSeg([[315,726],[315,790]], 'ch-chw', 'p-mu', 1));
 
-  T.push(txt(44, 896, '冷却水：塔 → V9 → 冷却泵 → 冷凝器 /（V1 旁通 · V2 调节 · V3 出口）板换冷却侧 → V10 → 塔。冷冻水：蒸发器 V4 ／ 板换 V5 → 一次泵 → V15 → 罐 V8 → V12 → 二次泵 → 分水器 → CRAH → 集水器 → 回水。', 'val', null, 9.4));
-  T.push(txt(44, 914, 'V6 是蓄冷罐离线旁通：V8 关、V6 开，罐退出来单独充冷；V7 是末端压差旁通，充冷时罐回路靠它成环；V13 放冷时把回水引回罐里。', 'val', null, 9.4));
+  /* ---------- 底部图例 + 读图说明 ---------- */
+  Z.push('<rect class="ch-legend" x="40" y="892" width="1680" height="46" rx="8"/>');
+  const lg = [
+    ['#e2763f', '冷却水供（塔→冷凝器/板换）'], ['#d9a24a', '冷却水回（→塔）'],
+    ['#35bdf0', '冷冻水供（→末端）'], ['#6f8fe8', '冷冻水回（→冷源）'],
+    ['#2ed47f', '运行 / 阀开'], ['#5f7484', '停机 / 阀关'], ['#ff5a5a', '故障']
+  ];
+  lg.forEach((it, i) => {
+    const x = 64 + i * 238;
+    T.push('<line x1="' + x + '" y1="915" x2="' + (x + 34) + '" y2="915" stroke="' + it[0] + '" stroke-width="5" stroke-linecap="round"/>'
+      + txt(x + 42, 919, it[1], 'val', null, 9.5));
+  });
+  T.push(txt(44, 962, '读图：粗线=供水 · 箭头=流向 · 点阀门开/关、点水泵启停 · V2/V7/V11 为调节阀（带执行器方框与开度%）· V6 蓄冷离线旁通 · V7 末端压差旁通 · V13 放冷回水进罐', 'val', null, 9.5));
 
   endBuild();
 }
@@ -4189,7 +4258,7 @@ function chPaint(){
   const sup = CHST.supply, ret = CHST.ret;
   upTxt('#ch-sup', '供水 ' + sup.toFixed(1) + '℃');
   upTxt('#ch-ret', '回水 ' + ret.toFixed(1) + '℃');
-  [1205, 1375, 1545].forEach(x => upTxt('#ch-sup' + x, '送风 ' + (sup + 12).toFixed(0) + '℃'));
+  [1205, 1375, 1545].forEach(x => upTxt('#ch-sup' + x, '送风 ' + (sup + 12).toFixed(0) + '℃ · 回风 ' + (sup + 24).toFixed(0) + '℃'));
   const lvl = CHST.soc;
   upTxt('#tank-soc', lvl.toFixed(0) + '%');
   const line = document.getElementById('tank-line'), cold = document.getElementById('tank-cold');
@@ -4226,6 +4295,31 @@ function chPaint(){
   upTxt('#chN7', CHTANK_LB[CHST.tank]);
   const pm = document.getElementById('pMode'); if (pm) pm.textContent = CHMODE_LB[CHST.mode];
   const ps = document.getElementById('pStat'); if (ps) ps.textContent = CHTANK_LB[CHST.tank];
+  /* 横幅 + 徽章 + 状态点（SCADA 重设计） */
+  upTxt('#ch-b-mode', CHMODE_LB[CHST.mode]);
+  upTxt('#ch-b-path', {
+    mech: '冷却塔 → 冷却泵 → 冷凝器 → 塔 ｜ 蒸发器 → 一次泵 → 蓄冷罐 → 二次泵 → 列间空调',
+    pre:  '冷却塔 → 板换预冷 + 冷机补冷（V4/V5 同开）→ 一次泵 → 蓄冷罐 → 二次泵 → 列间空调',
+    free: '冷却塔 → 板换独立供冷（冷机停）→ 一次泵 → 蓄冷罐 → 二次泵 → 列间空调'
+  }[CHST.mode] + ' ｜ 蓄冷罐' + CHTANK_LB[CHST.tank]);
+  upTxt('#ch-b-sup', sup.toFixed(1) + ' / ' + ret.toFixed(1) + '℃');
+  upTxt('#ch-b-cop', run ? _engCop + ' · ' + Math.round(CHST.load) + '%' : '停机');
+  upTxt('#ch-b-soc', lvl.toFixed(0) + '% · ' + CHST.wb.toFixed(0) + '℃');
+  upTxt('#ch-supret', sup.toFixed(1) + ' / ' + ret.toFixed(1) + '℃');
+  upTxt('#ch-wb-t', '湿球 ' + CHST.wb.toFixed(0) + '℃');
+  upTxt('#ch-hx-t', '冷却 ' + CHST.cws.toFixed(1) + '℃ · 冷冻 ' + sup.toFixed(1) + '℃');
+  const stDot = (id, on, bad) => { const e = document.getElementById(id);
+    if (e) e.setAttribute('class', 'ch-st ' + (bad ? 'bad' : on ? 'run' : 'off')); };
+  stDot('st-tower', cwP); stDot('st-chiller', run);
+  document.querySelectorAll('.chp').forEach(g => {
+    const k = g.dataset.p;
+    g.classList.toggle('run', !!(k === 'cwp' ? CHST.cwp : k === 'secp' ? CHST.secp : CHST.chwp));
+  });
+  [['chChiller', CHST.chiller], ['chTower', CHST.tower], ['chCwp', CHST.cwp],
+   ['chChwp', CHST.chwp], ['chSecp', CHST.secp]].forEach(([id, on]) => {
+    const b = document.getElementById(id);
+    if (b) b.classList.toggle('on', !!on);
+  });
 }
 
 /* ---------- 热动态：温度随湿球 / 负荷 / 设备状态逐步变化，不再写死 ---------- */
@@ -4325,10 +4419,12 @@ function chRefresh(){
 
 /* ================================ 控制台 ================================ */
 function chConsole(){
-  return '<div class="cblock" style="flex:0 0 300px"><div class="pnl" style="flex:1 1 auto">'
-    + '<div class="pnl-hd"><span class="dot"></span><h3>制冷模式 · 蓄冷罐状态</h3><span class="tag">MODE</span></div>'
+  const dev = (id, nm, on) => '<button id="' + id + '" class="ch-dev' + (on ? ' on' : '') + '">'
+    + '<i class="ch-led"></i>' + nm + '<small>' + (on ? '运行' : '停机') + '</small></button>';
+  return '<div class="cblock" style="flex:0 0 320px"><div class="pnl" style="flex:1 1 auto">'
+    + '<div class="pnl-hd"><span class="dot"></span><h3>① 制冷模式 · 蓄冷罐</h3><span class="tag">MODE</span></div>'
     + '<div class="cbody" style="gap:5px">'
-    + '<div class="seg" id="chMode" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">'
+    + '<div class="seg ch-seg-lg" id="chMode" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">'
     + ['mech','pre','free'].map(k => '<button data-m="' + k + '" class="' + (CHST.mode === k ? 'on' : '') + '">' + CHMODE_LB[k] + '</button>').join('')
     + '</div>'
     + '<div class="seg" id="chTank" style="display:grid;grid-template-columns:1fr 1fr;gap:3px">'
@@ -4339,16 +4435,19 @@ function chConsole(){
     + '<label class="chk"><input type="checkbox" id="chAuto"' + (CHST.auto ? ' checked' : '') + '> 满足条件自动切模式（满 15 / 30 分钟）</label>'
     + '</div></div></div>'
     + '<div class="cblock" style="flex:1 1 auto"><div class="pnl" style="flex:1 1 auto">'
-    + '<div class="pnl-hd"><span class="dot"></span><h3>设备启停 · 图上阀门也能点</h3><span class="tag">PLANT</span></div>'
+    + '<div class="pnl-hd"><span class="dot"></span><h3>② 设备启停 · 图上阀门/水泵也能点</h3><span class="tag">PLANT</span></div>'
     + '<div class="cbody" style="gap:5px">'
-    + '<div class="seg"><button id="chChiller">冷机 开/停</button><button id="chTower">冷却塔 开/停</button><button id="chCwp">冷却泵</button><button id="chChwp">一次泵</button><button id="chSecp">二次泵</button></div>'
-    + '<div class="seg"><button id="chValRst">阀门按模式复位</button><button id="chV2Up">V2 +</button><button id="chV2Dn">V2 −</button><button id="chV7Up">V7 +</button></div>'
-    + '<div style="font:400 9px/1.4 var(--mono);color:#52667a">V1 板换旁通 · V2 板换调节 · V3 板换出口 · V4 冷机蒸发器 · V5 板换冷冻侧 · V6 离线旁通 · V7 压差 · V8 在线 · V9/V10 冷却塔 · V11 总管 · V12/V13 罐 · V14 手动 · V15 单元总阀</div>'
+    + '<div class="seg ch-devs">'
+    + dev('chChiller', '冷机', CHST.chiller) + dev('chTower', '冷却塔', CHST.tower)
+    + dev('chCwp', '冷却泵', CHST.cwp) + dev('chChwp', '一次泵', CHST.chwp) + dev('chSecp', '二次泵', CHST.secp)
+    + '</div>'
+    + '<div class="seg"><button id="chValRst">阀门按模式复位</button><button id="chV2Up">V2 开度 +</button><button id="chV2Dn">V2 −</button><button id="chV7Up">V7 开度 +</button></div>'
+    + '<div class="ch-valve-legend">V1 板换旁通 · V2 板换调节 · V3 板换出口 · V4 蒸发器 · V5 板换冷冻侧 · V6 离线旁通 · V7 压差 · V8 在线 · V9/V10 冷却塔 · V11 总管 · V12/V13 罐 · V14 手动 · V15 单元总阀 · V16~V18 列间支路</div>'
     + '</div></div></div>'
-    + '<div class="cblock" style="flex:0 0 186px"><div class="pnl" style="flex:1 1 auto">'
-    + '<div class="pnl-hd"><span class="dot"></span><h3>故障 / 灾备</h3><span class="tag">FAULT</span></div>'
+    + '<div class="cblock" style="flex:0 0 196px"><div class="pnl ch-fault-pnl" style="flex:1 1 auto">'
+    + '<div class="pnl-hd"><span class="dot"></span><h3>③ 故障 / 灾备</h3><span class="tag">FAULT</span></div>'
     + '<div class="cbody" style="gap:5px">'
-    + '<button class="gbtn stop" id="chFail">冷机全停 → 在线放冷</button>'
+    + '<button class="gbtn stop ch-danger" id="chFail">⚠ 冷机全停 → 在线放冷</button>'
     + '<button class="gbtn" id="chPlate">板换故障 → 锁定冷机</button>'
     + '<button class="gbtn" id="chRst">系统复位</button>'
     + '</div></div></div>';
@@ -4385,7 +4484,7 @@ function chBind(){
   const tog = (id, key, nm) => { const b = document.getElementById(id); if (b) b.onclick = () => {
     CHST[key] = !CHST[key];
     log((CHST[key] ? '启动' : '停止') + nm, CHST[key] ? 'ok' : 'warn');
-    SYS.ch.paint();
+    SYS.ch.paint(); chRefresh();
   }; };
   tog('chChiller', 'chiller', '冷水机组'); tog('chTower', 'tower', '冷却塔');
   tog('chCwp', 'cwp', '冷却水泵'); tog('chChwp', 'chwp', '一次冷冻水泵'); tog('chSecp', 'secp', '二次泵');
@@ -4426,8 +4525,8 @@ const CH_VALNAME = {
   V1:'板换冷却侧旁通', V2:'板换冷却侧调节', V3:'板换冷却侧出口', V4:'冷机蒸发器阀',
   V5:'板换冷冻侧出口', V6:'蓄冷离线旁通', V7:'末端压差旁通', V8:'蓄冷在线阀',
   V9:'冷却塔出水阀', V10:'冷却塔进水阀', V11:'供水总管调节', V12:'蓄冷罐出水阀',
-  V13:'蓄冷罐回水阀', V14:'手动按需阀', V15:'单元总阀', V16:'CRAH-1 支路',
-  V17:'CRAH-2 支路', V18:'CRAH-3 支路'
+  V13:'蓄冷罐回水阀', V14:'手动按需阀', V15:'单元总阀', V16:'列间空调-1 支路',
+  V17:'列间空调-2 支路', V18:'列间空调-3 支路'
 };
 
 regSys('ch', {
@@ -4435,7 +4534,7 @@ regSys('ch', {
   name: '水冷系统 · 冷机 / 板换 / 冷却塔 / 蓄冷罐',
   desc: '按 BAS V1.5：冷机 / 预冷 / 自然冷却三模式 + 蓄冷罐在线·充冷·放冷·隔离',
   hudT: '水冷系统流程图 · 冷冻单元 / 蓄冷罐 / 输配环网',
-  hudS: '冷却塔 CT-01 · 冷却泵 · 冷机 CH-01 · 板换 HX-01 · 一次泵 · 蓄冷罐 TES-01 · 二次泵 · CRAH',
+  hudS: '冷却塔 CT-01 · 冷却泵 · 冷机 CH-01 · 板换 HX-01 · 一次泵 · 蓄冷罐 TES-01 · 二次泵 · 列间空调',
   tip:'点<b>阀门</b>看哪一段断流 · 点泵/冷机启停 · 湿球和冷却水回水决定走哪种制冷模式',
   vb: { w: 1760, h: 1020 },
   cells: [

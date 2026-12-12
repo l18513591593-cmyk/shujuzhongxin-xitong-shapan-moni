@@ -1005,3 +1005,84 @@ body.mob-on{overflow:hidden}
 }
 .drill-live{display:flex;gap:10px;flex-wrap:wrap;font:500 10.5px/1.5 var(--mono);color:#9fc3d8;border:1px solid #22343f;border-radius:3px;padding:6px 8px;background:#0c151c}
 .drill-temp.ok{color:#6ee6a8}.drill-temp.warn{color:#ffc65c}.drill-temp.bad{color:#ff7b7b}
+
+/* ===== 水冷 SCADA 重设计 ===== */
+.ch-banner{fill:rgba(13,26,36,.95);stroke:#2e5a74;stroke-width:1.4}
+.ch-title{fill:#d9eefb;font-weight:700;font-family:var(--sans);letter-spacing:1px}
+.ch-mode-pill rect{fill:rgba(20,70,52,.85);stroke:#2ed47f;stroke-width:1.2}
+.ch-mode-dot{fill:#2ed47f;filter:drop-shadow(0 0 5px rgba(46,212,127,.9))}
+.ch-mode-t{fill:#c9ffe2;font:700 15px var(--sans);letter-spacing:1px}
+.ch-path{fill:#9fc3d8;font:500 12.5px var(--sans);letter-spacing:.3px}
+.ch-badge rect{fill:rgba(10,20,28,.92);stroke:#33566b;stroke-width:1}
+.ch-badge.cold rect{stroke:#2b7ea6}.ch-badge.warm rect{stroke:#9a6238}
+.ch-badge-lb{fill:#7d9db2;font:500 9px var(--sans);letter-spacing:.5px}
+.ch-badge-v{fill:#e8f6ff;font:700 15px var(--mono)}
+.ch-zone-a{fill:rgba(224,118,63,.045);stroke:#4a3a2c}
+.ch-zone-b{fill:rgba(53,189,240,.04);stroke:#2c4a5c}
+.ch-zone-t{font-size:11px;fill:#8fb4c9;letter-spacing:1.5px}
+.ch-legend{fill:rgba(10,19,27,.92);stroke:#2a4254;stroke-width:1}
+.ch-loop-lb{font-weight:600}.ch-loop-lb.warm{fill:#e8a06a}.ch-loop-lb.cold{fill:#7cc7e8}
+.ch-st{fill:#5f7484;stroke:#0b141b;stroke-width:1.2}
+.ch-st.run{fill:#2ed47f;filter:drop-shadow(0 0 5px rgba(46,212,127,.9))}
+.ch-st.bad{fill:#ff5a5a;filter:drop-shadow(0 0 5px rgba(255,90,90,.9))}
+.ch-tag{fill:rgba(10,20,28,.88);stroke:#3a5a70;stroke-width:1}
+.ch-soc-big{fill:#aee9ff;font:800 30px var(--mono)}
+.ch-freq{fill:#a8cee6;font-weight:600}
+/* 管线：供水粗、回水细，色系分环 */
+.wire.flowp[data-lv="ch-cw"]{stroke-width:5}
+.wire.flowp[data-lv="ch-cwR"]{stroke-width:3.4;stroke-dasharray:14 5}
+.wire.flowp[data-lv="ch-chw"]{stroke-width:5}
+.wire.flowp[data-lv="ch-chwR"]{stroke-width:3.4;stroke-dasharray:14 5}
+.wire.flowp.live[data-lv="ch-cw"],.wire.flowp.live[data-lv="ch-chw"]{filter:drop-shadow(0 0 4px rgba(90,200,255,.35))}
+/* 冷却塔 */
+.ct-deck{fill:rgba(30,52,64,.9);stroke:#3f6070}
+.ct-spraybar{stroke:#5fd3f5;stroke-width:2.4}
+.ct-noz{fill:#5fd3f5;opacity:.8}
+.ct-fill{fill:none;stroke:#4d7a8c;stroke-width:1.6;opacity:.75}
+/* 冷机 */
+.ch-volute{fill:none;stroke:#8a6b2f;stroke-width:1.6;opacity:.8}
+.ch-vane{fill:#e8b64a;opacity:.92}
+.ch-hub{fill:#c9a24a;stroke:#8a6b2f}
+.ch-motor{fill:rgba(30,44,56,.95);stroke:#5b7f96;stroke-width:1.1}
+.ch-cap{fill:rgba(52,84,100,.65);stroke:#4d7a8c}
+.ch-cap.cold{fill:rgba(36,84,104,.65);stroke:#3f8fa8}
+/* 板换 / 补水 */
+.hx-port.warm{fill:#e2763f;stroke:#0b141b}.hx-port.cold{fill:#35bdf0;stroke:#0b141b}
+.ch-gauge{fill:rgba(16,30,40,.95);stroke:#5b7f96;stroke-width:1.4}
+.ch-needle{stroke:#ffc65c;stroke-width:2;stroke-linecap:round}
+/* 蓄冷罐刻度 */
+.tank-tick{stroke:#5c8a9c;stroke-width:1.2}
+/* 列间空调与冷热通道 */
+.aisle.cold{fill:rgba(53,189,240,.13)}
+.aisle.hot{fill:rgba(224,118,63,.15)}
+.aisle-lb{fill:#7cc7e8;font:600 10px var(--sans);letter-spacing:3px}
+.aisle-lb.hot{fill:#e8a06a}
+.rack{fill:rgba(24,42,54,.9);stroke:#3f6070;stroke-width:1}
+/* 阀门：开=绿 关=暗红灰 调节阀带执行器 */
+.vlv .vlv-stem{stroke:#7e97a8;stroke-width:1.6}
+.vlv .vlv-wheel{fill:none;stroke:#7e97a8;stroke-width:1.6}
+.vlv .vlv-act{fill:#24384a;stroke:#7e97a8;stroke-width:1.1}
+.vlv.open .vlv-wheel,.vlv.open .vlv-act{stroke:#5fe6b6}
+.vlv .vlv-dot{fill:#5f7484;stroke:#0b141b;stroke-width:.8}
+.vlv.open .vlv-dot{fill:#2ed47f}
+.vlv.shut path{fill:#4a3438;stroke:#8a5a5e}
+.vlv .vlvt{font-size:8px}
+.vlv:hover .hit{fill:rgba(95,230,182,.16)}
+/* 水泵运行态 */
+.pmp-ring{fill:none;stroke:#2c4456;stroke-width:1.4;stroke-dasharray:4 4}
+.chp.run .pmp-ring{stroke:#2ed47f}
+.chp.run .pmp{stroke:#3fae7c}
+.chp .pmp-dot{fill:#5f7484;stroke:#0b141b}
+.chp.run .pmp-dot{fill:#2ed47f;filter:drop-shadow(0 0 4px rgba(46,212,127,.9))}
+.chp:hover .hit{fill:rgba(95,230,182,.13)}
+/* 控制台 */
+.ch-seg-lg button{padding:9px 4px;font-size:11px;font-weight:600}
+.ch-devs{gap:3px}
+.seg button.ch-dev{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px}
+.seg button.ch-dev small{font-size:8.5px;opacity:.75}
+.seg button.ch-dev .ch-led{width:7px;height:7px;border-radius:50%;background:#5f7484;flex:0 0 auto}
+.seg button.ch-dev.on{background:linear-gradient(180deg,#1d5c3d,#123d28);color:#c9ffe2;box-shadow:inset 0 0 0 1px #2ed47f66}
+.seg button.ch-dev.on .ch-led{background:#2ed47f;box-shadow:0 0 6px rgba(46,212,127,.9)}
+.ch-valve-legend{font:400 9px/1.5 var(--mono);color:#637d90}
+.ch-fault-pnl{border-color:#5f2d2d}
+.gbtn.ch-danger{font-weight:700}
