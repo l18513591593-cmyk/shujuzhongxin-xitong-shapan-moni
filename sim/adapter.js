@@ -283,9 +283,8 @@
         }
         const evLog = document.getElementById('sbEventLog');
         if (evLog) {
-          const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
           const hist = engine.events.getHistory(30).slice().reverse();
-          evLog.innerHTML = hist.map(e => `[t=${esc(e.simTime)}s] ${esc(e.type)} ${esc(JSON.stringify(e.payload))}`).join('<br>') || '暂无事件';
+          evLog.innerHTML = hist.map(e => `[t=${e.simTime}s] ${e.type} ${JSON.stringify(e.payload)}`).join('<br>') || '暂无事件';
         }
       }
     }
